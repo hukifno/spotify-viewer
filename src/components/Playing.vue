@@ -214,23 +214,29 @@ export default {
     /**
      * Handle newly stored colour palette:
      * - Map data to readable format
-     * - Get and store random colour combination.
+     * - Use the DarkMuted swatch for the background, falling back to
+     *   another available swatch if the album has no DarkMuted colour.
      */
     function handleAlbumPalette(palette) {
-      let albumColours = Object.keys(palette)
-          .filter(item => {
-            return item === null ? null : item
-          })
-          .map(colour => {
-            return {
-              text: palette[colour].getBodyTextColor(),
-              background: palette[colour].getHex()
-            }
-          })
+      const toColours = swatch => ({
+        text: swatch.getBodyTextColor(),
+        background: swatch.getHex()
+      })
 
-      swatches.value = albumColours
-      colourPalette.value =
-          albumColours[Math.floor(Math.random() * albumColours.length)]
+      const availableSwatches = Object.keys(palette)
+          .filter(name => palette[name])
+
+      swatches.value = availableSwatches.map(name => toColours(palette[name]))
+
+      const fallbackOrder = ['DarkMuted', 'DarkVibrant', 'Muted', 'Vibrant']
+      const swatchName =
+          fallbackOrder.find(name => palette[name]) || availableSwatches[0]
+
+      if (!swatchName) {
+        return
+      }
+
+      colourPalette.value = toColours(palette[swatchName])
 
       nextTick(() => {
         setAppColours(colourPalette.value.text, colourPalette.value.background)
