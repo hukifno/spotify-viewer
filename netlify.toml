@@ -1,0 +1,9 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Vue CLI 4 bundles webpack 4, which hashes with MD4. OpenSSL 3 (Node 17+)
+  # drops MD4 by default, so the build fails with ERR_OSSL_EVP_UNSUPPORTED.
+  # Re-enabling the legacy provider lets webpack 4 run on current Node versions.
+  NODE_OPTIONS = "--openssl-legacy-provider"
